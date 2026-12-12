@@ -144,17 +144,17 @@ void loadTransactions(void)
 void saveDays(void)
 {
     FILE *file = fopen(DAY_FILE, "w");
-    int i;
     if (file == NULL)
     {
         printf("Could not save day balances. Keep the data folder beside the program.\n");
         return;
     }
-    for (i = 0; i < dayCount; i++)
+    for (int i = 0; i < dayCount; i++)
     {
-        fprintf(file, "%s|%.2f|%d|%.2f|%d\n", days[i].date,
-                days[i].openingCash, days[i].closed, days[i].actualCash,
-                days[i].needsReconcile);
+        const DayRecord *d = &days[i];
+        fprintf(file, "%s|%.2f|%d|%.2f|%d\n",
+                d->date, d->openingCash, d->closed,
+                d->actualCash, d->needsReconcile);
     }
     fclose(file);
 }
@@ -163,20 +163,20 @@ void loadDays(void)
 {
     FILE *file = fopen(DAY_FILE, "r");
     char line[150];
+    dayCount = 0;
     if (file == NULL) return;
     while (dayCount < MAX_DAYS && fgets(line, sizeof(line), file))
     {
-        DayRecord d;
-        if (sscanf(line, "%14[^|]|%lf|%d|%lf|%d", d.date,
-                   &d.openingCash, &d.closed, &d.actualCash,
-                   &d.needsReconcile) == 5)
+        DayRecord *d = &days[dayCount];
+        if (sscanf(line, "%14[^|]|%lf|%d|%lf|%d", d->date,
+                   &d->openingCash, &d->closed, &d->actualCash,
+                   &d->needsReconcile) == 5)
         {
-            days[dayCount++] = d;
+            dayCount++;
         }
     }
     fclose(file);
 }
-
 /* GROUP MEMBER 2: wallet calculation and next-day balance setup. */
 int findDay(const char date[])
 {
