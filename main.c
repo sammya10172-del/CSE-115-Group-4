@@ -188,19 +188,51 @@ int findDay(const char date[])
     return -1;
 }
 
+#define TYPE_INCOME  "Income"
+#define METHOD_CASH  "Cash"
+#define SOURCE_ATM   "Bank / ATM withdrawal"
+
+/* Totals for one day. Filled by summarizeDay(). */
+typedef struct
+{
+    double cashIn;        /* all physical cash received (wallet goes up) */
+    double received;      /* physical cash received, not ATM withdrawals */
+    double withdrawn;     /* ATM / bank withdrawals */
+    double cashSpent;
+    double digitalSpent;
+} DaySummary;
+
+/* The ONLY place where one day's totals are calculated. */
+DaySummary summarizeDay(const char date[])
+{
+    DaySummary s = {0};
+    for (int i = 0; i < transactionCount; i++)
+    {
+        const Transaction *t = &transactions[i];
+        if (strcmp(t->date, date) != 0) continue;
+
+        if (strcmp(t->type, TYPE_INCOME) == 0)
+        {
+            int isAtm = strcmp(t->source, SOURCE_ATM) == 0;
+            if (isAtm) s.withdrawn += t->amount;
+            if (t->physicalCash)
+            {
+                s.cashIn += t->amount;
+                if (!isAtm) s.received += t->amount;
+            }
+        }
+        else if (strcmp(t->method, METHOD_CASH) == 0) s.cashSpent += t->amount;
+        else s.digitalSpent += t->amount;
+    }
+    return s;
+}
+
 double walletForDate(const char date[])
 {
-    int i, dayIndex = findDay(date);
-    double wallet = dayIndex >= 0 ? days[dayIndex].openingCash : 0;
-    for (i = 0; i < transactionCount; i++)
-    {
-        Transaction t = transactions[i];
-        if (strcmp(t.date, date) != 0) continue;
-        if (strcmp(t.type, "Income") == 0 && t.physicalCash) wallet += t.amount;
-        if (strcmp(t.type, "Expense") == 0 && strcmp(t.method, "Cash") == 0)
-            wallet -= t.amount;
-    }
-    return wallet;
+    int d = findDay(date);
+    double opening = (d >= 0) ? days[d].openingCash : 0;
+    DaySummary s = summarizeDay(date);
+    return opening + s.cashIn - s.cashSpent;
 }
 
 void prepareToday(const char today[])
