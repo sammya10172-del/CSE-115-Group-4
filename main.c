@@ -444,32 +444,21 @@ void deleteTransaction(void)
 /* GROUP MEMBER 2: dashboard and end-of-day cash check. */
 void showDashboard(const char today[])
 {
-    int i, d = findDay(today);
-    double received = 0, cashSpent = 0, digitalSpent = 0, withdrawn = 0;
-    for (i = 0; i < transactionCount; i++)
-    {
-        Transaction t = transactions[i];
-        if (strcmp(t.date, today) != 0) continue;
-        if (strcmp(t.type, "Income") == 0)
-        {
-            if (t.physicalCash && strcmp(t.source, "Bank / ATM withdrawal") != 0)
-                received += t.amount;
-            if (strcmp(t.source, "Bank / ATM withdrawal") == 0) withdrawn += t.amount;
-        }
-        else if (strcmp(t.method, "Cash") == 0) cashSpent += t.amount;
-        else digitalSpent += t.amount;
-    }
+    int d = findDay(today);
+    DaySummary s = summarizeDay(today);
+
     printf("\n=== Today's Dashboard: %s ===\n", today);
     printf("Opening wallet cash: %.2f BDT\n", d >= 0 ? days[d].openingCash : 0);
-    printf("Cash received (not bank withdrawals): %.2f BDT\n", received);
-    printf("Cash expenses: %.2f BDT\n", cashSpent);
-    printf("Digital expenses: %.2f BDT\n", digitalSpent);
-    printf("All expenses: %.2f BDT\n", cashSpent + digitalSpent);
-    printf("Bank / ATM withdrawals: %.2f BDT\n", withdrawn);
+    printf("Cash received (not bank withdrawals): %.2f BDT\n", s.received);
+    printf("Cash expenses: %.2f BDT\n", s.cashSpent);
+    printf("Digital expenses: %.2f BDT\n", s.digitalSpent);
+    printf("All expenses: %.2f BDT\n", s.cashSpent + s.digitalSpent);
+    printf("Bank / ATM withdrawals: %.2f BDT\n", s.withdrawn);
     printf("Current wallet cash: %.2f BDT\n", walletForDate(today));
     if (d >= 0 && days[d].needsReconcile)
         printf("Reminder: yesterday was not closed. Please reconcile it.\n");
 }
+   
 
 void closeDay(const char today[])
 {
