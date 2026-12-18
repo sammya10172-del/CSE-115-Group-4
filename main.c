@@ -362,7 +362,7 @@ void addIncome(void)
     printf("Money received and saved.\n");
 }
 
-/* GROUP MEMBER 3: show the saved transaction history. */
+/* SHARED: transaction history, implemented by both group members. */
 void viewTransactions(void)
 {
     int i;
@@ -480,7 +480,7 @@ void closeDay(const char today[])
     printf("Day closed. This counted cash will be tomorrow's opening cash.\n");
 }
 
-/* GROUP MEMBER 3: search, reports, and CSV export. */
+/* SHARED: transaction history, implemented by both group members. */
 int containsText(const char text[], const char key[])
 {
     int i, j;
